@@ -20,7 +20,7 @@ jobs:
       - name: Echtes J2ME preverify bauen & JAR erstellen
         run: |
           mkdir -p build/classes build/preverified dist
-          git clone --depth 1 https://github.com /tmp/pv
+          git clone --depth 1 https://github.com/sympower/phoneme-preverifier.git /tmp/pv
           make -C /tmp/pv
           mvn dependency:copy -Dartifact=org.microemu:midpapi20:2.0.4:jar -DoutputDirectory=.
           mvn dependency:copy -Dartifact=org.microemu:cldcapi11:2.0.4:jar -DoutputDirectory=.
