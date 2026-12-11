@@ -20,7 +20,7 @@ jobs:
       - name: J2ME Bibliotheken laden & JAR bauen
         run: |
           mkdir -p build/classes dist
-          curl -fSL https://repo1.maven.org/maven2/org/microemu/cldcapi11/2.0.4/cldcapi11-2.0.4.jar
+          curl -fSL https://repo1.maven.org/maven2/org/microemu/midpapi20/2.0.4/midpapi20-2.0.4.jar -o midp.jar
           curl -fSL https://repo1.maven.org/maven2/org/microemu/cldcapi11/2.0.4/cldcapi11-2.0.4.jar
           javac -source 1.3 -target 1.3 -bootclasspath cldc.jar:midp.jar -d build/classes src/demo/*.java
           cp src/*.png build/classes/
