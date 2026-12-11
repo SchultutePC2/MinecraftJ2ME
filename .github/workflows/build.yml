@@ -17,15 +17,16 @@ jobs:
           distribution: 'temurin'
           java-version: '8'
 
-      - name: J2ME Bibliotheken & echtes preverify laden
+      - name: Mit Maven & J2ME preverify bauen
         run: |
           mkdir -p build/classes build/preverified dist
-          curl -fSL https://maven.org -o midp.jar
-          curl -fSL https://maven.org -o cldc.jar
-          curl -fSL https://maven.org -o bc.jar
-          unzip -p bc.jar preverify > preverify && chmod +x preverify || true
-          javac -source 1.3 -target 1.3 -bootclasspath cldc.jar:midp.jar -d build/classes src/demo/*.java
-          ./preverify -classpath cldc.jar:midp.jar -d build/preverified build/classes
+          mvn dependency:copy -Dartifact=org.microemu:midpapi20:2.0.4:jar -DoutputDirectory=.
+          mvn dependency:copy -Dartifact=org.microemu:cldcapi11:2.0.4:jar -DoutputDirectory=.
+          mvn dependency:copy -Dartifact=net.sf.bluecove:bluecove-gpl:2.1.0:jar -DoutputDirectory=.
+          unzip -p bluecove-gpl-2.1.0.jar preverify > preverify
+          chmod +x preverify
+          javac -source 1.3 -target 1.3 -bootclasspath cldcapi11-2.0.4.jar:midpapi20-2.0.4.jar -d build/classes src/demo/*.java
+          ./preverify -classpath cldcapi11-2.0.4.jar:midpapi20-2.0.4.jar -d build/preverified build/classes
           cp src/*.png build/preverified/
           printf "Manifest-Version: 1.0\nMIDlet-Name: MinecraftJ2ME\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: duck123acb\nMIDlet-1: MinecraftJ2ME, , demo.GameMidlet\nMicroEdition-Profile: MIDP-2.0\nMicroEdition-Configuration: CLDC-1.1\n" > manifest.mf
           jar cvfm dist/MinecraftJ2ME.jar manifest.mf -C build/preverified .
