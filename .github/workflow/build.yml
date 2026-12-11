@@ -1,0 +1,42 @@
+name: Build MinecraftJ2ME JAR
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code laden
+        uses: actions/checkout@v4
+
+      - name: Java 8 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '8'
+
+      - name: J2ME Bibliotheken laden & JAR bauen
+        run: |
+          mkdir -p build/classes dist
+          curl -fSL https://repo1.maven.org/maven2/org/microemu/cldcapi11/2.0.4/cldcapi11-2.0.4.jar
+          curl -fSL https://repo1.maven.org/maven2/org/microemu/cldcapi11/2.0.4/cldcapi11-2.0.4.jar
+          javac -source 1.3 -target 1.3 -bootclasspath cldc.jar:midp.jar -d build/classes src/demo/*.java
+          cp src/*.png build/classes/
+          cat <<EOF > manifest.mf
+          Manifest-Version: 1.0
+          MIDlet-Name: MinecraftJ2ME
+          MIDlet-Version: 1.0.0
+          MIDlet-Vendor: duck123acb
+          MIDlet-1: MinecraftJ2ME, , demo.GameMidlet
+          MicroEdition-Profile: MIDP-2.0
+          MicroEdition-Configuration: CLDC-1.1
+          EOF
+          jar cvfm dist/MinecraftJ2ME.jar manifest.mf -C build/classes .
+
+      - name: Fertige JAR hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: MinecraftJ2ME-JAR
+          path: dist/MinecraftJ2ME.jar
