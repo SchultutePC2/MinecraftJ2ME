@@ -18,7 +18,7 @@ jobs:
           java-version: '8'
 
       - name: J2ME Bibliotheken laden & JAR bauen
-        run:  
+        run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq proguard
           mkdir -p build/classes build/preverified dist
          curl -fSL https:// repo1.maven.org/maven2/org/microemu/midpapi20/2.0.4/midpapi20-2.0.4.jar -o midp.jar
@@ -27,12 +27,4 @@ jobs:
           proguard -injars build/classes -outjars build/preverified -libraryjars cldc.jar:midp.jar -microedition -dontshrink -dontoptimize -dontobfuscate
           cp src/*.png build/preverified/
           cat <<EOF > manifest.mf
-          Manifest-Version: 1.0
-          MIDlet-Name: MinecraftJ2ME
-          MIDlet-Version: 1.0.0
-          MIDlet-Vendor: duck123acb
-          MIDlet-1: MinecraftJ2ME, , demo.GameMidlet
-          MicroEdition-Profile: MIDP-2.0
-          MicroEdition-Configuration: CLDC-1.1
-          EOF
-          jar cvfm dist/MinecraftJ2ME.jar manifest.mf -C build/preverified .
+          
