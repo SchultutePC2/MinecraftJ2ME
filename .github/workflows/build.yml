@@ -7,16 +7,34 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: mgruszkiewicz/docker-j2me-build
     steps:
       - name: Code laden
         uses: actions/checkout@v4
 
-      - name: Mit echtem Sun WTK preverify bauen
+      - name: Java 8 einrichten
+        uses: actions/setup-java@v4
+        with:
+          java-version: '8'
+          distribution: 'temurin'
+
+      - name: CLDC 1.1 & MIDP 2.0 APIs laden
+        run: |
+          mkdir -p lib
+          mvn dependency:copy -Dartifact=org.microemu:cldcapi11:2.0.4 -DoutputDirectory=lib
+          mvn dependency:copy -Dartifact=org.microemu:midpapi20:2.0.4 -DoutputDirectory=lib
+
+      - name: Echten PhoneME Preverifier bauen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib make
+          git clone https://github.com /tmp/pv
+          cd /tmp/pv && chmod +x build.sh && ./build.sh
+
+      - name: Kompilieren, Preverify & JAR bauen
         run: |
           mkdir -p build/classes build/preverified dist
-          javac -source 1.3 -target 1.3 -bootclasspath ${WTK_HOME}/lib/cldcapi11.jar:${WTK_HOME}/lib/midpapi20.jar -d build/classes src/demo/*.java
-          preverify -classpath ${WTK_HOME}/lib/cldcapi11.jar:${WTK_HOME}/lib/midpapi20.jar -d build/preverified build/classes
+          javac -source 1.3 -target 1.3 -bootclasspath lib/cldcapi11-2.0.4.jar:lib/midpapi20-2.0.4.jar -d build/classes src/demo/*.java
+          /tmp/pv/build/linux/preverifier -classpath lib/cldcapi11-2.0.4.jar:lib/midpapi20-2.0.4.jar -d build/preverified build/classes
           cp src/*.png build/preverified/
           printf "Manifest-Version: 1.0\nMIDlet-Name: MinecraftJ2ME\nMIDlet-Version: 1.0.0\nMIDlet-Vendor: duck123acb\nMIDlet-1: MinecraftJ2ME, , demo.GameMidlet\nMicroEdition-Profile: MIDP-2.0\nMicroEdition-Configuration: CLDC-1.1\n" > manifest.mf
           jar cvfm dist/MinecraftJ2ME.jar manifest.mf -C build/preverified .
