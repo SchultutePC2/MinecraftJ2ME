@@ -16,7 +16,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '8'
-
       - name: J2ME Bibliotheken laden & JAR bauen
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq proguard
