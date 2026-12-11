@@ -24,10 +24,12 @@ jobs:
           mvn dependency:copy -Dartifact=org.microemu:midpapi20:2.0.4 -DoutputDirectory=lib
 
       - name: Echten PhoneME Preverifier bauen
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-multilib make
-          git clone https://github.com /tmp/pv
+          gh repo clone sympower/phoneme-preverifier /tmp/pv
           cd /tmp/pv && chmod +x build.sh && ./build.sh
 
       - name: Kompilieren, Preverify & JAR bauen
